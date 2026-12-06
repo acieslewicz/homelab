@@ -8,6 +8,10 @@ terraform {
       source  = "maxlaverse/bitwarden"
       version = "0.24.0"
     }
+    talos = {
+      source  = "siderolabs/talos"
+      version = "0.12.0"
+    }
   }
 }
 
@@ -20,3 +24,5 @@ provider "proxmox" {
   endpoint  = ephemeral.bitwarden_secret.proxmox_endpoint.value
   api_token = ephemeral.bitwarden_secret.proxmox_access_token.value
 }
+
+provider "talos" {}

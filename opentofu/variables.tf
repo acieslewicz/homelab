@@ -8,3 +8,15 @@ variable "bws_access_token" {
   type        = string
   sensitive   = true
 }
+
+variable "proxmox_node" {
+  description = "Target Proxmox VE node name"
+  type        = string
+  default     = "proxmox-01"
+}
+
+variable "talos_version" {
+  description = "Talos Linux version to deploy"
+  type        = string
+  default     = "v1.14.7"
+}
