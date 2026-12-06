@@ -6,7 +6,7 @@ terraform {
     }
     bitwarden = {
       source  = "maxlaverse/bitwarden"
-      version = "0.21.0"
+      version = "0.24.0"
     }
   }
 }
@@ -17,6 +17,6 @@ provider "bitwarden" {
 }
 
 provider "proxmox" {
-  endpoint  = data.bitwarden_secret.proxmox_endpoint.value
-  api_token = data.bitwarden_secret.proxmox_access_token.value
+  endpoint  = ephemeral.bitwarden_secret.proxmox_endpoint.value
+  api_token = ephemeral.bitwarden_secret.proxmox_access_token.value
 }
