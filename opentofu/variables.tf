@@ -19,8 +19,18 @@ variable "proxmox_datastore" {
   type        = string
 }
 
+variable "cluster_name" {
+  description = "Name of the Talos Kubernetes cluster"
+  type        = string
+}
+
 variable "talos_version" {
   description = "Talos Linux version to deploy"
+  type        = string
+}
+
+variable "kubernetes_version" {
+  description = "Kubernetes version to deploy"
   type        = string
 }
 

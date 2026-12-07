@@ -1,7 +1,9 @@
 proxmox_node      = "proxmox-01"
 proxmox_datastore = "local-lvm"
 
-talos_version = "v1.14.7"
+cluster_name       = "homelab"
+talos_version      = "v1.14.7"
+kubernetes_version = "v1.37.1"
 
 cluster_gateway     = "192.168.100.1"
 cluster_cidr_prefix = 24

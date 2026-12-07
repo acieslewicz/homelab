@@ -11,3 +11,7 @@
 terraform.tfvars
 *.tfstate.backup
 *.tfstate
+
+# Talos / Kubernetes
+kubeconfig*
+talosconfig*
