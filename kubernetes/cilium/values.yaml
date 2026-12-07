@@ -1,0 +1,49 @@
+ipam:
+  mode: kubernetes
+
+# Use Talos KubePrism local API load balancer
+kubeProxyReplacement: true
+k8sServiceHost: 127.0.0.1
+k8sServicePort: 7445
+
+# Talos manages cgroup v2 natively
+cgroup:
+  autoMount:
+    enabled: false
+  hostRoot: /sys/fs/cgroup
+
+# Talos forbids SYS_MODULE; grant only the capabilities Cilium needs
+securityContext:
+  capabilities:
+    ciliumAgent:
+      - CHOWN
+      - KILL
+      - NET_ADMIN
+      - NET_RAW
+      - IPC_LOCK
+      - SYS_ADMIN
+      - SYS_RESOURCE
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    cleanCiliumState:
+      - NET_ADMIN
+      - SYS_ADMIN
+      - SYS_RESOURCE
+
+gatewayAPI:
+  enabled: true
+  enableAlpn: true
+  enableAppProtocol: true
+
+l2announcements:
+  enabled: true
+
+externalIPs:
+  enabled: true
+
+# Recommended by Cilium for L2 announcement Lease leader election
+k8sClientRateLimit:
+  qps: 20
+  burst: 40
