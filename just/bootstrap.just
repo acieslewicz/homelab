@@ -1,3 +1,57 @@
+gateway_api_version := "v1.6.3"
+cilium_version := "1.20.5"
+primary_node := "192.168.100.71"
+
 [private]
 default:
     @just --list bootstrap
+
+[private]
+wait-for-api:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "Waiting for Kubernetes API..."
+    until kubectl get nodes 2>/dev/null | grep -qE "NotReady|Ready"; do
+        sleep 5
+    done
+
+[doc("Bootstrap everything from scratch")]
+full:
+    just bootstrap::cluster
+    just bootstrap::cilium
+
+[doc("Provision VMs, bootstrap Talos, and export configs")]
+cluster *args:
+    just tofu::init
+    just tofu::apply {{args}}
+    just bootstrap::config
+
+[doc("Export talosconfig and kubeconfig")]
+config:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p "$HOME/.talos" "$HOME/.kube"
+    talos_tmp=$(mktemp)
+    kube_tmp=$(mktemp)
+    trap 'rm -f "$talos_tmp" "$kube_tmp"' EXIT
+    just tofu::output -raw talosconfig > "$talos_tmp"
+    just tofu::output -raw kubeconfig > "$kube_tmp"
+    chmod 600 "$talos_tmp" "$kube_tmp"
+    mv "$talos_tmp" "$HOME/.talos/config"
+    mv "$kube_tmp" "$HOME/.kube/config"
+    echo "Updated $HOME/.talos/config and $HOME/.kube/config"
+
+[doc("Install Gateway API CRDs, Cilium CNI, and L2 pool")]
+[working-directory('../kubernetes')]
+cilium: wait-for-api
+    kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/{{gateway_api_version}}/standard-install.yaml
+    helm upgrade --install cilium oci://quay.io/cilium/charts/cilium \
+        --version {{cilium_version}} \
+        --namespace kube-system \
+        -f cilium/values.yaml
+    kubectl -n kube-system rollout status daemonset/cilium --timeout=180s
+    kubectl -n kube-system rollout status deployment/cilium-operator --timeout=120s
+    kubectl -n kube-system rollout status daemonset/cilium-envoy --timeout=120s
+    kubectl -n kube-system rollout status deployment/coredns --timeout=120s
+    kubectl apply -f cilium/l2-pool.yaml
+    talosctl health -n {{primary_node}} --wait-timeout 5m
