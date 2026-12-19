@@ -1,5 +1,6 @@
 gateway_api_version := "v1.6.3"
 cilium_version := "1.20.5"
+argocd_version := "10.20.12"
 
 [private]
 default:
@@ -19,6 +20,7 @@ full:
     just check
     just bootstrap::cluster
     just bootstrap::cilium
+    just bootstrap::argocd
 
 [doc("Provision VMs, bootstrap Talos, and export configs")]
 cluster *args:
@@ -55,3 +57,16 @@ cilium: wait-for-api
     kubectl -n kube-system rollout status deployment/coredns --timeout=120s
     kubectl apply -f cilium/l2-pool.yaml
     just cluster::health --wait-timeout 5m
+
+[doc("Install ArgoCD and apply root GitOps application")]
+[working-directory('../kubernetes')]
+argocd: wait-for-api
+    helm upgrade --install argocd oci://ghcr.io/argoproj/argo-helm/argo-cd \
+        --version {{argocd_version}} \
+        --namespace argocd \
+        --create-namespace \
+        -f argocd/values.yaml
+    kubectl -n argocd rollout status deployment/argocd-server --timeout=180s
+    kubectl -n argocd rollout status deployment/argocd-repo-server --timeout=180s
+    kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=180s
+    kubectl apply --server-side -f root.yaml

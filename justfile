@@ -1,3 +1,4 @@
+mod argocd 'just/argocd.just'
 mod bootstrap 'just/bootstrap.just'
 mod cluster 'just/cluster.just'
 mod tofu 'just/tofu.just'
