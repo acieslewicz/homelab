@@ -1,6 +1,5 @@
 gateway_api_version := "v1.6.3"
 cilium_version := "1.20.5"
-primary_node := "192.168.100.71"
 
 [private]
 default:
@@ -54,4 +53,4 @@ cilium: wait-for-api
     kubectl -n kube-system rollout status daemonset/cilium-envoy --timeout=120s
     kubectl -n kube-system rollout status deployment/coredns --timeout=120s
     kubectl apply -f cilium/l2-pool.yaml
-    talosctl health -n {{primary_node}} --wait-timeout 5m
+    just cluster::health --wait-timeout 5m
