@@ -1,6 +1,7 @@
-gateway_api_version := "v1.6.3"
-cilium_version := "1.20.5"
-argocd_version := "10.20.12"
+bootstrap_dir := source_directory() / "../kubernetes/bootstrap"
+gateway_api_version := shell("awk '/targetRevision:/ { print $2; exit }' \"$1\" | tr -d '\"\\047'", bootstrap_dir / "gateway-api.yaml")
+cilium_version := shell("awk '/chart:/ { c=1 } c && /targetRevision:/ { print $2; exit }' \"$1\" | tr -d '\"\\047'", bootstrap_dir / "cilium.yaml")
+argocd_version := shell("awk '/chart:/ { c=1 } c && /targetRevision:/ { print $2; exit }' \"$1\" | tr -d '\"\\047'", bootstrap_dir / "argocd.yaml")
 
 [private]
 default:
