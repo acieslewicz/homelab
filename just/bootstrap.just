@@ -21,6 +21,7 @@ full:
     just check
     just bootstrap::cluster
     just bootstrap::cilium
+    just bootstrap::secrets
     just bootstrap::argocd
 
 [doc("Provision VMs, bootstrap Talos, and export configs")]
@@ -58,6 +59,11 @@ cilium: wait-for-api
     kubectl -n kube-system rollout status deployment/coredns --timeout=120s
     kubectl apply -f cilium/l2-pool.yaml
     just cluster::health --wait-timeout 5m
+
+[doc("Seed Bitwarden access token secret for External Secrets Operator")]
+secrets: wait-for-api
+    kubectl create namespace external-secrets --dry-run=client -o yaml | kubectl apply --server-side -f -
+    @bws run -- 'printf "%s" "${k8s_bws_access_token:?k8s_bws_access_token missing from Bitwarden}" | kubectl create secret generic bitwarden-access-token --namespace external-secrets --from-file=token=/dev/stdin --dry-run=client -o yaml | kubectl apply --server-side -f -'
 
 [doc("Install ArgoCD and apply root GitOps application")]
 [working-directory('../kubernetes')]

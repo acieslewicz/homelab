@@ -1,0 +1,7 @@
+external-secrets:
+  crds:
+    annotations:
+      helm.sh/resource-policy: keep
+      argocd.argoproj.io/sync-options: Delete=false
+  bitwarden-sdk-server:
+    enabled: true
