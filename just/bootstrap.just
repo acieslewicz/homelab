@@ -16,6 +16,7 @@ wait-for-api:
 
 [doc("Bootstrap everything from scratch")]
 full:
+    just check
     just bootstrap::cluster
     just bootstrap::cilium
 
