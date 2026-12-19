@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://argoproj.github.io/argo-helm
+      chart: argo-cd
+      targetRevision: 10.20.12
+      helm:
+        releaseName: argocd
+        valueFiles:
+          - $values/kubernetes/argocd/values.yaml
+    - repoURL: https://github.com/acieslewicz/homelab.git
+      targetRevision: k8s
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  # Preserve runtime-generated admin.password and server.secretkey
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      name: argocd-secret
+      namespace: argocd
+      jsonPointers:
+        - /data
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=false
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+    automated:
+      prune: true
+      selfHeal: true

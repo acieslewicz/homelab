@@ -1,0 +1,14 @@
+global:
+  domain: argocd.home.tinymagellanic.cloud
+
+configs:
+  params:
+    # Terminate TLS at Cilium Gateway (and allow plain HTTP over port-forward)
+    server.insecure: true
+
+# Disable unused components to save memory
+dex:
+  enabled: false
+
+notifications:
+  enabled: false

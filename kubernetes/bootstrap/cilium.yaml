@@ -1,0 +1,53 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cilium
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://helm.cilium.io
+      chart: cilium
+      targetRevision: 1.20.5
+      helm:
+        releaseName: cilium
+        valueFiles:
+          - $values/kubernetes/cilium/values.yaml
+    - repoURL: https://github.com/acieslewicz/homelab.git
+      targetRevision: k8s
+      ref: values
+    - repoURL: https://github.com/acieslewicz/homelab.git
+      targetRevision: k8s
+      path: kubernetes/cilium
+      directory:
+        include: l2-pool.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  # Cilium's Helm chart regenerates TLS certs on each template render
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      name: cilium-ca
+      namespace: kube-system
+      jsonPointers:
+        - /data
+    - group: ""
+      kind: Secret
+      name: hubble-server-certs
+      namespace: kube-system
+      jsonPointers:
+        - /data
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=false
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+      - SkipDryRunOnMissingResource=true
+    automated:
+      prune: true
+      selfHeal: true
