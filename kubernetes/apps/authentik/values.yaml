@@ -1,0 +1,65 @@
+authentik:
+  postgresql:
+    enabled: false
+
+  authentik:
+    web:
+      base_url: "https://auth.home.tinymagellanic.cloud"
+    postgresql:
+      host: "authentik-db-rw.{{ .Release.Namespace }}.svc"
+
+  global:
+    securityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+
+    volumes:
+      - name: authentik-data
+        persistentVolumeClaim:
+          claimName: authentik-data
+      - name: postgresql-ca
+        secret:
+          secretName: authentik-db-ca
+          items:
+            - key: ca.crt
+              path: ca.crt
+
+    volumeMounts:
+      - name: authentik-data
+        mountPath: /data
+      - name: postgresql-ca
+        mountPath: /postgresql-ca
+        readOnly: true
+
+    env:
+      - name: AUTHENTIK_SECRET_KEY
+        valueFrom:
+          secretKeyRef:
+            name: authentik-secrets
+            key: secret_key
+      - name: AUTHENTIK_BOOTSTRAP_PASSWORD_HASH
+        valueFrom:
+          secretKeyRef:
+            name: authentik-secrets
+            key: bootstrap_password_hash
+      - name: AUTHENTIK_POSTGRESQL__NAME
+        valueFrom:
+          secretKeyRef:
+            name: authentik-db-app
+            key: dbname
+      - name: AUTHENTIK_POSTGRESQL__USER
+        valueFrom:
+          secretKeyRef:
+            name: authentik-db-app
+            key: username
+      - name: AUTHENTIK_POSTGRESQL__PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: authentik-db-app
+            key: password
+      - name: AUTHENTIK_POSTGRESQL__SSLMODE
+        value: verify-full
+      - name: AUTHENTIK_POSTGRESQL__SSLROOTCERT
+        value: /postgresql-ca/ca.crt
