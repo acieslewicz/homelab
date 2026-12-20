@@ -1,0 +1,6 @@
+dependencies:
+- name: proxmox-csi-plugin
+  repository: oci://ghcr.io/sergelogvinov/charts
+  version: 0.5.17
+digest: sha256:0ab2232f6e0ec785f93062b7876a55f539628edb7f745c30d208dd55d774946b
+generated: "2026-12-19T22:40:45.1587984-07:00"

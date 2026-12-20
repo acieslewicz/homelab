@@ -1,0 +1,21 @@
+proxmox-csi-plugin:
+  existingConfigSecret: proxmox-csi-config
+  existingConfigSecretKey: config.yaml
+  selinux:
+    enabled: true
+    seLinuxMount: true
+  hostAliases:
+    - ip: 192.168.100.2
+      hostnames:
+        - proxmox-01.home.tinymagellanic.cloud
+  storageClass:
+    - name: proxmox-lvm
+      storage: local-lvm
+      reclaimPolicy: Delete
+      fstype: ext4
+      ssd: true
+      cache: none
+      mountOptions:
+        - discard
+      annotations:
+        storageclass.kubernetes.io/is-default-class: "true"
