@@ -1,0 +1,11 @@
+csi-driver-nfs:
+  controller:
+    enableSnapshotter: false
+
+nfs:
+  server: 192.168.1.185
+  share: /kubernetes
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - noatime
