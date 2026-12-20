@@ -9,11 +9,11 @@ jobs:
     steps:
       - name: Setup wireguard
         run: |
-            sudo apt install wireguard
-            echo "${{ secrets.WIREGUARD_CONFIG }}" > wg0.conf
-            sudo chmod 600 wg0.conf
-            sudo wg-quick up ./wg0.conf
-      
+          sudo apt install wireguard
+          echo "${{ secrets.WIREGUARD_CONFIG }}" > wg0.conf
+          sudo chmod 600 wg0.conf
+          sudo wg-quick up ./wg0.conf
+
       - name: Checkout repository
         uses: actions/checkout@v6
 
@@ -25,16 +25,8 @@ jobs:
           base_url: https://vault.bitwarden.com
           secrets: |
             88dea30a-79a4-4dd5-91a9-b33700cbd413 > aws_access_key_id
-            e29adc24-c76d-49c7-91a4-b33700cbb9e6 > aws_secret_access_key
+            e29adc24-c76d-49c7-91a9-b33700cbb9e6 > aws_secret_access_key
             48ac96d9-8da8-4dd3-a069-b33700cc38c9 > s3_endpoint
-
-      - name: Create tfvars file
-        working-directory: ./opentofu
-        run: |
-          cat <<EOF > terraform.tfvars
-          s3_endpoint = "${{ steps.bitwarden-secrets.outputs.s3_endpoint }}"
-          bws_access_token = "${{ secrets.BW_ACCESS_TOKEN }}"
-          EOF
 
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v2
@@ -44,18 +36,18 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ steps.bitwarden-secrets.outputs.aws_access_key_id }}
           AWS_SECRET_ACCESS_KEY: ${{ steps.bitwarden-secrets.outputs.aws_secret_access_key }}
-          PROXMOX_VE_SSH_PRIVATE_KEY: ${{ secrets.HOMELAB_SSH_PRIVATE_KEY }}
-        run: |
-          tofu init -var-file=terraform.tfvars
+          TF_VAR_s3_endpoint: ${{ steps.bitwarden-secrets.outputs.s3_endpoint }}
+          TF_VAR_bws_access_token: ${{ secrets.BW_ACCESS_TOKEN }}
+        run: tofu init
 
-      - name: Run OpenTofu plan
+      - name: Run OpenTofu Plan
         id: plan
         working-directory: ./opentofu
         env:
           AWS_ACCESS_KEY_ID: ${{ steps.bitwarden-secrets.outputs.aws_access_key_id }}
           AWS_SECRET_ACCESS_KEY: ${{ steps.bitwarden-secrets.outputs.aws_secret_access_key }}
-          PROXMOX_VE_SSH_PRIVATE_KEY: ${{ secrets.HOMELAB_SSH_PRIVATE_KEY }}
-          BWS_ACCESS_TOKEN: ${{ secrets.BW_ACCESS_TOKEN }}
+          TF_VAR_s3_endpoint: ${{ steps.bitwarden-secrets.outputs.s3_endpoint }}
+          TF_VAR_bws_access_token: ${{ secrets.BW_ACCESS_TOKEN }}
         run: tofu plan -out=tfplan
 
       - name: Apply the plan
@@ -64,6 +56,6 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ steps.bitwarden-secrets.outputs.aws_access_key_id }}
           AWS_SECRET_ACCESS_KEY: ${{ steps.bitwarden-secrets.outputs.aws_secret_access_key }}
-          PROXMOX_VE_SSH_PRIVATE_KEY: ${{ secrets.HOMELAB_SSH_PRIVATE_KEY }}
-          BWS_ACCESS_TOKEN: ${{ secrets.BW_ACCESS_TOKEN }}
+          TF_VAR_s3_endpoint: ${{ steps.bitwarden-secrets.outputs.s3_endpoint }}
+          TF_VAR_bws_access_token: ${{ secrets.BW_ACCESS_TOKEN }}
         run: tofu apply tfplan
