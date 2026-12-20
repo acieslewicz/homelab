@@ -51,4 +51,9 @@ resource "proxmox_virtual_environment_vm" "talos" {
       }
     }
   }
+
+  # proxmox-csi-plugin dynamically attaches/detaches SCSI disks for PVCs.
+  lifecycle {
+    ignore_changes = [disk]
+  }
 }

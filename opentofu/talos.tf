@@ -58,6 +58,8 @@ data "talos_machine_configuration" "controlplane" {
         "node.kubernetes.io/exclude-from-external-load-balancers" = {
           "$patch" = "delete"
         }
+        "topology.kubernetes.io/region" = var.cluster_name
+        "topology.kubernetes.io/zone"   = var.proxmox_node
       }
     }),
     yamlencode({
