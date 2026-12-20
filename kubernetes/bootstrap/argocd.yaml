@@ -22,11 +22,11 @@ spec:
       targetRevision: k8s
       path: kubernetes/argocd
       directory:
-        include: route.yaml
+        exclude: values.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
-  # Preserve runtime-generated admin.password and server.secretkey
+  # Preserve runtime- and ESO-managed keys in argocd-secret
   ignoreDifferences:
     - group: ""
       kind: Secret
@@ -39,6 +39,13 @@ spec:
       - CreateNamespace=false
       - ServerSideApply=true
       - RespectIgnoreDifferences=true
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: -1
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
     automated:
       prune: true
       selfHeal: true
