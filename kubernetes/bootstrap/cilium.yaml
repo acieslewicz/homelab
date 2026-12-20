@@ -18,10 +18,10 @@ spec:
         valueFiles:
           - $values/kubernetes/cilium/values.yaml
     - repoURL: https://github.com/acieslewicz/homelab.git
-      targetRevision: k8s
+      targetRevision: main
       ref: values
     - repoURL: https://github.com/acieslewicz/homelab.git
-      targetRevision: k8s
+      targetRevision: main
       path: kubernetes/cilium
       directory:
         include: l2-pool.yaml

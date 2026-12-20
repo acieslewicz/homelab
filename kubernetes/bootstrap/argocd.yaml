@@ -16,10 +16,10 @@ spec:
         valueFiles:
           - $values/kubernetes/argocd/values.yaml
     - repoURL: https://github.com/acieslewicz/homelab.git
-      targetRevision: k8s
+      targetRevision: main
       ref: values
     - repoURL: https://github.com/acieslewicz/homelab.git
-      targetRevision: k8s
+      targetRevision: main
       path: kubernetes/argocd
       directory:
         exclude: values.yaml
