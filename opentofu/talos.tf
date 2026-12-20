@@ -48,6 +48,13 @@ data "talos_machine_configuration" "controlplane" {
     }),
     yamlencode({
       apiVersion = "v1alpha1"
+      kind       = "KubeletConfig"
+      config = {
+        serverTLSBootstrap = true
+      }
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
       kind       = "KubeNodeConfig"
       taints = {
         "node-role.kubernetes.io/control-plane" = {
