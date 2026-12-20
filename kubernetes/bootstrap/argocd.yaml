@@ -18,6 +18,11 @@ spec:
     - repoURL: https://github.com/acieslewicz/homelab.git
       targetRevision: k8s
       ref: values
+    - repoURL: https://github.com/acieslewicz/homelab.git
+      targetRevision: k8s
+      path: kubernetes/argocd
+      directory:
+        include: route.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
