@@ -1,0 +1,30 @@
+# UniFi Drive creates Isolated Mode NFS shares as 0770 (988:988); adding o+x
+# lets non-root pods traverse into their PVC subdirectories without ESTALE.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nfs-share-permissions
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: chmod
+          image: busybox:1.37
+          command: ["chmod", "o+x", "/mnt"]
+          volumeMounts:
+            - name: nfs-share
+              mountPath: /mnt
+      volumes:
+        - name: nfs-share
+          csi:
+            driver: nfs.csi.k8s.io
+            volumeAttributes:
+              server: {{ .Values.nfs.server }}
+              share: {{ .Values.nfs.share }}
+              mountOptions: {{ join "," .Values.nfs.mountOptions | quote }}

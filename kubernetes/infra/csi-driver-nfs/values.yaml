@@ -1,4 +1,6 @@
 csi-driver-nfs:
+  feature:
+    enableInlineVolume: true
   controller:
     enableSnapshotter: false
 
