@@ -1,0 +1,59 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: authentik-data-backup-b2
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: bitwarden-secretsmanager
+    kind: ClusterSecretStore
+  target:
+    name: authentik-data-backup-b2
+    creationPolicy: Owner
+    template:
+      data:
+        RESTIC_REPOSITORY: "s3:https://s3.us-west-004.backblazeb2.com/tinymagellanic-homelab-volsync/{{ .Release.Namespace }}/authentik-data"
+        RESTIC_PASSWORD: "{{ `{{ .RESTIC_PASSWORD }}` }}"
+        AWS_ACCESS_KEY_ID: "{{ `{{ .AWS_ACCESS_KEY_ID }}` }}"
+        AWS_SECRET_ACCESS_KEY: "{{ `{{ .AWS_SECRET_ACCESS_KEY }}` }}"
+        AWS_DEFAULT_REGION: "us-west-004"
+  data:
+    - secretKey: AWS_ACCESS_KEY_ID
+      remoteRef:
+        key: deb8b657-67ba-4cf0-a07d-b527005417c2
+    - secretKey: AWS_SECRET_ACCESS_KEY
+      remoteRef:
+        key: 32ea44a5-bf39-48ea-a32e-b52700542c48
+    - secretKey: RESTIC_PASSWORD
+      remoteRef:
+        key: b652802b-c7b5-466c-a450-b52700545c74
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: authentik-data
+  namespace: {{ .Release.Namespace }}
+spec:
+  sourcePVC: authentik-data
+  trigger:
+    schedule: "30 3 * * *"
+  restic:
+    copyMethod: Direct
+    repository: authentik-data-backup-b2
+    pruneIntervalDays: 7
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 3
+    cacheCapacity: 1Gi
+    cacheStorageClassName: proxmox-lvm
+    cacheAccessModes:
+      - ReadWriteOnce
+    moverSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
