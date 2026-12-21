@@ -6,9 +6,9 @@ Homelab infrastructure managed with OpenTofu, Talos Linux, Kubernetes (Cilium, A
 
 - `opentofu/` — Proxmox VM provisioning and Talos Linux cluster bootstrap
 - `kubernetes/` — GitOps manifests managed by ArgoCD:
-  - `root.yaml` & `bootstrap/` — App-of-Apps, Gateway API CRDs, Cilium, ArgoCD self-management, and `ApplicationSet`s
+  - `root.yaml` & `bootstrap/` — App-of-Apps, cluster CRDs, Cilium, ArgoCD self-management, and `ApplicationSet`s
   - `cilium/` & `argocd/` — Shared Helm values and manifests used by both bootstrap and ArgoCD
-  - `infra/` — Cluster infrastructure (`cert-manager`, `external-secrets`, `gateway`, `csi-driver-nfs`, `proxmox-csi-plugin`)
+  - `infra/` — Cluster infrastructure charts (networking, secrets, storage, backups, monitoring)
   - `apps/` — Self-hosted workloads
 - `just/` — Modular `just` recipes (`tofu`, `bootstrap`, `cluster`, `argocd`)
 - `ansible/` — Weekly maintenance playbooks for standalone Linux servers (`EXT-ML-001`)
@@ -66,6 +66,18 @@ Keep these ranges outside the UniFi DHCP pool (e.g. set DHCP to `.100`–`.199`)
 
 - Assign `UNAS-Pro` a fixed IP (`192.168.1.185`) reachable from `192.168.100.0/24` (TCP/2049 allowed within UniFi's `Internal` zone).
 - Create a dedicated Shared Drive named `kubernetes` with **NFSv4.1** enabled, **Isolated Mode (`no_root_squash`)**, **Read-Write**, and **sync** writes, allowlisting all Talos node IPs (`192.168.100.71`–`.73`).
+
+## Backups (Backblaze B2)
+
+Stateful workloads are backed up off-site to Backblaze B2 (see `kubernetes/apps/authentik/templates/` for reference templates):
+
+- **PostgreSQL (`proxmox-lvm`):** CloudNativePG + `plugin-barman-cloud`
+- **Application PVCs (`nfs-unas` / `proxmox-lvm`):** VolSync + Restic (client-side encrypted)
+
+### Backblaze B2 Prerequisites
+
+- Create private buckets (one for CNPG, one for VolSync) with **Default Encryption** enabled and lifecycle set to **Keep only the last version of the file**.
+- Create a scoped Read/Write Application Key per bucket and store the keys + Restic encryption passphrase in Bitwarden Secrets Manager (`kubernetes` project).
 
 ## Proxmox Configuration
 
