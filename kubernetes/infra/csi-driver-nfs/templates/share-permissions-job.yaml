@@ -15,7 +15,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: chmod
-          image: busybox:1.37
+          image: busybox:1.38
           command: ["chmod", "o+x", "/mnt"]
           volumeMounts:
             - name: nfs-share
